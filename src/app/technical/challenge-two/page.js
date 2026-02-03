@@ -1,5 +1,7 @@
 export default function ChallengeTwoPage() {
   return (
-    <div>ChallengeTwoPage</div>
+    <div className='container mt-5'>
+      <h1>ChallengeTwoPage</h1>
+    </div>
   )
 }
