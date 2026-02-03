@@ -1,14 +1,19 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { login } from '@/services/auth'
 
 export const LoginForm = () => {
+  const router = useRouter()
   const [formData, setFormData] = useState({
     ci: '',
     email: '',
     password: '',
   })
   const [validationErrors, setValidationErrors] = useState({})
+  const [loading, setLoading] = useState(false)
+  const [globalError, setGlobalError] = useState('')
 
   // para esta pruebo hago una validación de este estilo, en una app real utilizaría algo como zod o yup
   const validate = () => {
@@ -36,17 +41,27 @@ export const LoginForm = () => {
 
     if (!validate()) return
 
-    console.log('form sent')
-    console.log(formData)
+    setLoading(true)
+
+    const result = await login(formData)
+
+    if (result.success) {
+      router.push('/menu')
+    } else {
+      setGlobalError(result.message)
+    }
+
+    setLoading(false)
   }
 
   const handleChange = (e) => {
     const { value, name } = e.target
 
-    setFormData({
-      ...formData,
-      [name]: value,
-    })
+    setFormData((prev) => ({ ...prev, [name]: value }))
+
+    if (validationErrors[name]) {
+      setValidationErrors((prev) => ({ ...prev, [name]: '' }))
+    }
   }
 
   return (
@@ -56,6 +71,8 @@ export const LoginForm = () => {
       style={{ maxWidth: '400px', width: '100%' }}
     >
       <h2 className='mb-4 text-center'>Iniciar Sesión</h2>
+
+      {globalError && <div className='alert alert-danger'>{globalError}</div>}
 
       <div>
         <label htmlFor='ci' className='form-label'>
@@ -105,8 +122,8 @@ export const LoginForm = () => {
         {validationErrors.password && <div className='invalid-feedback'>{validationErrors.password}</div>}
       </div>
 
-      <button type='submit' className='btn btn-primary w-100'>
-        Ingresar
+      <button type='submit' className='btn btn-primary w-100' disabled={loading}>
+        {loading ? 'Cargando...' : 'Ingresar'}
       </button>
     </form>
   )
